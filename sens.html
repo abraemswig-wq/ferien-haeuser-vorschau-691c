@@ -66,7 +66,7 @@
     var blob = b64d(await (await fetch(DAT, { cache: 'no-store' })).text());
     var plain = await crypto.subtle.decrypt(
       { name: 'AES-GCM', iv: blob.slice(0, 12) }, cek, blob.slice(12));
-    var html = new TextDecoder().decode(plain);
+    var html = new TextDecoder().decode(plain);window.CEK = cek;
     document.open(); document.write(html); document.close();
   }
   async function unwrap(pw) {

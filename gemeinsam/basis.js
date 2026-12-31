@@ -1,0 +1,12 @@
+document.documentElement.classList.add('js');
+const RUHE=matchMedia('(prefers-reduced-motion:reduce)').matches;
+/* In der Passwort-Vorschau liegen Filme verschlüsselt; sonst ganz normale Dateien. */
+const filme={};function filmUrl(p){if(!window.CEK)return Promise.resolve(p);return filme[p]??=(async()=>{const b=new Uint8Array(await(await fetch(p.replace('.mp4','.dat'))).arrayBuffer());return URL.createObjectURL(new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},window.CEK,b.slice(12))],{type:'video/mp4'}))})()}
+function filmLaden(v){return v._lad??=filmUrl(v.dataset.film).then(u=>{v.src=u},e=>{v._lad=null;throw e})}
+addEventListener('DOMContentLoaded',()=>{
+ const io=new IntersectionObserver(l=>l.forEach(e=>{if(e.isIntersecting){e.target.classList.add('da');io.unobserve(e.target)}}),{rootMargin:'0px 0px -8% 0px'});document.querySelectorAll('.auf').forEach(e=>io.observe(e));
+ const vo=new IntersectionObserver(l=>l.forEach(async e=>{const v=e.target;v._da=e.isIntersecting;if(e.isIntersecting){await filmLaden(v);if(v._da&&!RUHE&&!v._halt)v.play().catch(()=>{})}else v.pause()}),{threshold:.15});document.querySelectorAll('video[data-film]:not([data-selbst])').forEach(v=>vo.observe(v));
+ const f=document.getElementById('buchen');if(!f)return;const $=n=>f.elements[n],iso=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10),m=f.querySelector('[role=status]');let weg='booking';
+ $('von').min=$('bis').min=iso(new Date());$('von').onchange=()=>{if(!$('von').value)return;const n=new Date($('von').value+'T12:00');n.setDate(n.getDate()+1);$('bis').min=iso(n);if($('bis').value&&$('bis').value<$('bis').min)$('bis').value=''};
+ f.querySelectorAll('[data-weg]').forEach(b=>b.onclick=()=>weg=b.dataset.weg);
+ f.onsubmit=e=>{e.preventDefault();const a=$('von').value,b=$('bis').value,g=$('gaeste').value,tag=k=>new Date(k+'T12:00').toLocaleDateString('de-DE',{day:'numeric',month:'long'}),x=(window.BELEGT||[]).find(t=>a<t.e&&b>t.a);if(b<=a){m.textContent='Die Abreise muss nach der Anreise liegen.';return}if(x){m.textContent=`Vom ${tag(x.a)} bis ${tag(x.e)} ist schon belegt. Bitte wähle andere Tage.`;return}const u=new URL(f.dataset[weg]);(weg==='booking'?[['checkin',a],['checkout',b],['group_adults',g],['group_children',0],['no_rooms',1]]:[['check_in',a],['check_out',b],['adults',g]]).forEach(p=>u.searchParams.set(...p));m.textContent='Das Portal öffnet sich mit deinen Daten in einem neuen Tab.';open(u.href,'_blank','noopener')}});
